@@ -24,3 +24,15 @@ npm start
 ```
 
 The backend server will start using the `server.js` file.
+## Health Check
+
+The backend provides a health-check endpoint to verify that the server is running correctly.
+
+- Method: GET
+- Endpoint: /api/health
+
+Expected response:
+
+{"status":"ok"}
+
+The endpoint returns HTTP status 200 when the server is running.
