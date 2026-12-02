@@ -8,12 +8,14 @@ import ClaimsReview from './pages/ClaimsReview'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import SubmitItemReport from './pages/SubmitItemReport'
+import Matches from './pages/Matches'
 
 function App() {
   const [showMessages, setShowMessages] = useState(false)
+  const [showMatches, setShowMatches] = useState(false)
+  const [showItemReport, setShowItemReport] = useState(false)
   const [claimPage, setClaimPage] = useState(null)
   const [authPage, setAuthPage] = useState(null)
-  const [showItemReport, setShowItemReport] = useState(false)
 
   const returnHome = () => {
     setAuthPage(null)
@@ -42,44 +44,33 @@ function App() {
       <div>
         <button
           onClick={() => setClaimPage(null)}
-          style={{
-            margin: '20px',
-            padding: '10px 20px',
-            cursor: 'pointer'
-          }}
+          style={{ margin: '20px', padding: '10px 20px', cursor: 'pointer' }}
         >
           ← Back to Home
         </button>
-
-        {claimPage === 'submit'
-          ? <SubmitClaim />
-          : <ClaimsReview />}
+        {claimPage === 'submit' ? <SubmitClaim /> : <ClaimsReview />}
       </div>
     )
   }
-  if (showItemReport) {
-  return (
-    <SubmitItemReport
-      onBack={() => setShowItemReport(false)}
-    />
-  )
-}
 
-  if (showMessages) {
+  if (showItemReport) {
+    return <SubmitItemReport onBack={() => setShowItemReport(false)} />
+  }
+
+  if (showMessages || showMatches) {
     return (
       <div>
         <button
-          onClick={() => setShowMessages(false)}
-          style={{
-            margin: '20px',
-            padding: '10px 20px',
-            cursor: 'pointer'
+          onClick={() => {
+            setShowMessages(false)
+            setShowMatches(false)
           }}
+          style={{ margin: '20px', padding: '10px 20px', cursor: 'pointer' }}
         >
           ← Back to Home
         </button>
-
-        <Messages />
+        {showMessages && <Messages />}
+        {showMatches && <Matches />}
       </div>
     )
   }
@@ -94,34 +85,18 @@ function App() {
           <a href="#about">About</a>
           <a href="#how-it-works">How It Works</a>
 
-          <button onClick={() => setShowMessages(true)}>
-            Messages
-          </button>
-
-          <button onClick={() => setClaimPage('submit')}>
-            Submit Claim
-          </button>
-
-          <button onClick={() => setClaimPage('review')}>
-            Claims Review
-          </button>
-          <button onClick={() => setShowItemReport(true)}>
-  Submit Item Report
-</button>
+          <button onClick={() => setShowMessages(true)}>Messages</button>
+          <button onClick={() => setClaimPage('submit')}>Submit Claim</button>
+          <button onClick={() => setClaimPage('review')}>Claims Review</button>
+          <button onClick={() => setShowItemReport(true)}>Submit Item Report</button>
+          <button onClick={() => setShowMatches(true)}>Potential Matches</button>
         </nav>
 
         <div className="nav-buttons">
-          <button
-            className="login-btn"
-            onClick={() => setAuthPage('login')}
-          >
+          <button className="login-btn" onClick={() => setAuthPage('login')}>
             Log In
           </button>
-
-          <button
-            className="signup-btn"
-            onClick={() => setAuthPage('register')}
-          >
+          <button className="signup-btn" onClick={() => setAuthPage('register')}>
             Sign Up
           </button>
         </div>
@@ -131,7 +106,6 @@ function App() {
         <section className="hero-section" id="home">
           <div className="hero-content">
             <p className="welcome">WELCOME TO LOSTLINK</p>
-
             <h2>
               Lost something?
               <br />
@@ -144,12 +118,12 @@ function App() {
             </p>
 
             <div className="hero-buttons">
-  <button
-    className="primary-btn"
-    onClick={() => setShowItemReport(true)}
-  >
-    Report Lost Item
-  </button>
+              <button
+                className="primary-btn"
+                onClick={() => setShowItemReport(true)}
+              >
+                Report Lost Item
+              </button>
 
               <button className="secondary-btn">
                 Explore Found Items
@@ -160,9 +134,7 @@ function App() {
           <div className="hero-card">
             <div className="search-icon">⌕</div>
             <h3>Your campus. Connected.</h3>
-            <p>
-              One community helping each other find what matters.
-            </p>
+            <p>One community helping each other find what matters.</p>
 
             <div className="item-example">
               <span>🎒</span>

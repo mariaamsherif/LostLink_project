@@ -7,6 +7,7 @@ import messageRoutes from "./routes/messageRoutes.js";
 import claimRoutes from "./routes/claimRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import itemReportRoutes from "./routes/itemReportRoutes.js";
+import matchRoutes from "./routes/matchRoutes.js";
 
 dotenv.config();
 
@@ -19,6 +20,7 @@ app.use("/api/messages", messageRoutes);
 app.use("/api/claims", claimRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/items", itemReportRoutes);
+app.use("/api/matches", matchRoutes);
 
 app.get("/api/health", (req, res) => {
     res.status(200).json({
