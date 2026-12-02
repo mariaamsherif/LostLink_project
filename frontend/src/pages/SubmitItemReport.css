@@ -1,0 +1,141 @@
+
+.report-page {
+    min-height: 100vh;
+    background: #f5f7f6;
+    padding: 30px 20px 60px;
+    font-family: Arial, sans-serif;
+}
+
+.report-back {
+    background: none;
+    border: none;
+    color: #263d35;
+    font-size: 15px;
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+.report-card {
+    max-width: 700px;
+    margin: 0 auto;
+    background: white;
+    padding: 40px;
+    border-radius: 18px;
+    box-shadow: 0 8px 35px rgba(0, 0, 0, 0.07);
+}
+
+.report-card h1 {
+    color: #203c32;
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.report-card > p {
+    color: #777;
+    margin-bottom: 30px;
+}
+
+.report-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.report-card label {
+    color: #263d35;
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+.report-card input,
+.report-card textarea,
+.report-card select {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #dce3df;
+    border-radius: 9px;
+    font-size: 15px;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+.report-card input:focus,
+.report-card textarea:focus,
+.report-card select:focus {
+    outline: none;
+    border-color: #39765d;
+    box-shadow: 0 0 0 3px rgba(57, 118, 93, 0.1);
+}
+
+.report-card textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.report-types {
+    display: flex;
+    gap: 12px;
+}
+
+.report-types button {
+    flex: 1;
+    padding: 14px;
+    border: 1px solid #dce3df;
+    border-radius: 9px;
+    background: white;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.report-types button.selected {
+    background: #e7f1eb;
+    border-color: #39765d;
+    color: #24563e;
+}
+
+.report-preview {
+    width: 180px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+.report-submit {
+    margin-top: 20px;
+    padding: 15px;
+    border: none;
+    border-radius: 9px;
+    background: #244b3b;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.report-submit:hover {
+    background: #18382b;
+}
+
+.report-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.report-message {
+    padding: 12px;
+    border-radius: 8px;
+    background: #eaf3ed;
+    color: #24563e;
+}
+
+@media (max-width: 600px) {
+    .report-card {
+        padding: 25px 18px;
+    }
+
+    .report-card h1 {
+        font-size: 24px;
+    }
+}

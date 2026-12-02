@@ -7,11 +7,13 @@ import SubmitClaim from './pages/SubmitClaim'
 import ClaimsReview from './pages/ClaimsReview'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import SubmitItemReport from './pages/SubmitItemReport'
 
 function App() {
   const [showMessages, setShowMessages] = useState(false)
   const [claimPage, setClaimPage] = useState(null)
   const [authPage, setAuthPage] = useState(null)
+  const [showItemReport, setShowItemReport] = useState(false)
 
   const returnHome = () => {
     setAuthPage(null)
@@ -55,6 +57,13 @@ function App() {
       </div>
     )
   }
+  if (showItemReport) {
+  return (
+    <SubmitItemReport
+      onBack={() => setShowItemReport(false)}
+    />
+  )
+}
 
   if (showMessages) {
     return (
@@ -96,6 +105,9 @@ function App() {
           <button onClick={() => setClaimPage('review')}>
             Claims Review
           </button>
+          <button onClick={() => setShowItemReport(true)}>
+  Submit Item Report
+</button>
         </nav>
 
         <div className="nav-buttons">
@@ -132,9 +144,12 @@ function App() {
             </p>
 
             <div className="hero-buttons">
-              <button className="primary-btn">
-                Report Lost Item
-              </button>
+  <button
+    className="primary-btn"
+    onClick={() => setShowItemReport(true)}
+  >
+    Report Lost Item
+  </button>
 
               <button className="secondary-btn">
                 Explore Found Items
