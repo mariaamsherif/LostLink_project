@@ -4,6 +4,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import connectDB from "./db.js";
 import messageRoutes from "./routes/messageRoutes.js";
+import claimRoutes from "./routes/claimRoutes.js";
 
 dotenv.config();
 
@@ -13,6 +14,7 @@ app.use(cors());
 app.use(express.json());
 
 app.use("/api/messages", messageRoutes);
+app.use("/api/claims", claimRoutes);
 
 app.get("/api/health", (req, res) => {
     res.status(200).json({

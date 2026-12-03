@@ -1,10 +1,35 @@
 
 import { useState } from 'react'
 import './App.css'
+import './pages/Claims.css'
 import Messages from './pages/Messages'
+import SubmitClaim from './pages/SubmitClaim'
+import ClaimsReview from './pages/ClaimsReview'
 
 function App() {
   const [showMessages, setShowMessages] = useState(false)
+  const [claimPage, setClaimPage] = useState(null)
+
+  if (claimPage) {
+    return (
+      <div>
+        <button
+          onClick={() => setClaimPage(null)}
+          style={{
+            margin: '20px',
+            padding: '10px 20px',
+            cursor: 'pointer'
+          }}
+        >
+          ← Back to Home
+        </button>
+
+        {claimPage === 'submit'
+          ? <SubmitClaim />
+          : <ClaimsReview />}
+      </div>
+    )
+  }
 
   if (showMessages) {
     return (
@@ -34,8 +59,17 @@ function App() {
           <a href="#home">Home</a>
           <a href="#about">About</a>
           <a href="#how-it-works">How It Works</a>
+
           <button onClick={() => setShowMessages(true)}>
             Messages
+          </button>
+
+          <button onClick={() => setClaimPage('submit')}>
+            Submit Claim
+          </button>
+
+          <button onClick={() => setClaimPage('review')}>
+            Claims Review
           </button>
         </nav>
 
