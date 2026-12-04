@@ -5,10 +5,35 @@ import './pages/Claims.css'
 import Messages from './pages/Messages'
 import SubmitClaim from './pages/SubmitClaim'
 import ClaimsReview from './pages/ClaimsReview'
+import Login from './pages/Login'
+import Register from './pages/Register'
 
 function App() {
   const [showMessages, setShowMessages] = useState(false)
   const [claimPage, setClaimPage] = useState(null)
+  const [authPage, setAuthPage] = useState(null)
+
+  const returnHome = () => {
+    setAuthPage(null)
+  }
+
+  if (authPage === 'login') {
+    return (
+      <Login
+        onRegisterClick={() => setAuthPage('register')}
+        onSuccess={returnHome}
+      />
+    )
+  }
+
+  if (authPage === 'register') {
+    return (
+      <Register
+        onLoginClick={() => setAuthPage('login')}
+        onSuccess={returnHome}
+      />
+    )
+  }
 
   if (claimPage) {
     return (
@@ -74,8 +99,19 @@ function App() {
         </nav>
 
         <div className="nav-buttons">
-          <button className="login-btn">Log In</button>
-          <button className="signup-btn">Sign Up</button>
+          <button
+            className="login-btn"
+            onClick={() => setAuthPage('login')}
+          >
+            Log In
+          </button>
+
+          <button
+            className="signup-btn"
+            onClick={() => setAuthPage('register')}
+          >
+            Sign Up
+          </button>
         </div>
       </header>
 
@@ -96,8 +132,13 @@ function App() {
             </p>
 
             <div className="hero-buttons">
-              <button className="primary-btn">Report Lost Item</button>
-              <button className="secondary-btn">Explore Found Items</button>
+              <button className="primary-btn">
+                Report Lost Item
+              </button>
+
+              <button className="secondary-btn">
+                Explore Found Items
+              </button>
             </div>
           </div>
 

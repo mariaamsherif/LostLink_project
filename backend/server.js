@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import connectDB from "./db.js";
 import messageRoutes from "./routes/messageRoutes.js";
 import claimRoutes from "./routes/claimRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
 
 dotenv.config();
 
@@ -15,6 +16,7 @@ app.use(express.json());
 
 app.use("/api/messages", messageRoutes);
 app.use("/api/claims", claimRoutes);
+app.use("/api/auth", authRoutes);
 
 app.get("/api/health", (req, res) => {
     res.status(200).json({
