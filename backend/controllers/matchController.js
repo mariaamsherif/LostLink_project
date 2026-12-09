@@ -114,6 +114,70 @@ const calculateMatchScore = (lostItem, foundItem) => {
     };
 };
 
+// --- Added for Use Case 3 (Manage item reports) ---
+
+// Remove every match that involves this report (used when a report is deleted)
+export const deleteMatchesForReport = async (reportId) => {
+    const result = await Match.deleteMany({
+        $or: [{ lostItem: reportId }, { foundItem: reportId }]
+    });
+
+    return result.deletedCount;
+};
+
+// Recalculate the potential matches of one report after it was edited
+export const recalculateMatchesForReport = async (report) => {
+    // 1. Pending matches were based on the old details, so remove them.
+    //    Matches that were already accepted or rejected are kept.
+    await Match.deleteMany({
+        $or: [{ lostItem: report._id }, { foundItem: report._id }],
+        status: "pending"
+    });
+
+    // 2. A resolved report should not get new matches
+    if (report.status !== "active") {
+        return 0;
+    }
+
+    // 3. Compare the report with every active report of the opposite type
+    const oppositeType = report.reportType === "lost" ? "found" : "lost";
+
+    const otherReports = await ItemReport.find({
+        reportType: oppositeType,
+        status: "active"
+    });
+
+    let count = 0;
+
+    for (const other of otherReports) {
+        const lostItem = report.reportType === "lost" ? report : other;
+        const foundItem = report.reportType === "lost" ? other : report;
+
+        const result = calculateMatchScore(lostItem, foundItem);
+
+        if (result.similarityScore < 30) {
+            continue;
+        }
+
+        await Match.findOneAndUpdate(
+            { lostItem: lostItem._id, foundItem: foundItem._id },
+            {
+                $set: {
+                    similarityScore: result.similarityScore,
+                    matchingReasons: result.matchingReasons,
+                    matchLevel: result.matchLevel
+                },
+                $setOnInsert: { status: "pending" }
+            },
+            { upsert: true, runValidators: true }
+        );
+
+        count++;
+    }
+
+    return count;
+};
+
 // Generate potential matches from active lost and found reports
 export const generatePotentialMatches = async (req, res) => {
     try {

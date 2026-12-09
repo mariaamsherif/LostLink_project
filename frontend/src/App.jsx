@@ -9,11 +9,13 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import SubmitItemReport from './pages/SubmitItemReport'
 import Matches from './pages/Matches'
+import MyReports from './pages/MyReports'
 
 function App() {
   const [showMessages, setShowMessages] = useState(false)
   const [showMatches, setShowMatches] = useState(false)
   const [showItemReport, setShowItemReport] = useState(false)
+  const [showMyReports, setShowMyReports] = useState(false)
   const [claimPage, setClaimPage] = useState(null)
   const [authPage, setAuthPage] = useState(null)
 
@@ -57,6 +59,10 @@ function App() {
     return <SubmitItemReport onBack={() => setShowItemReport(false)} />
   }
 
+  if (showMyReports) {
+    return <MyReports onBack={() => setShowMyReports(false)} />
+  }
+
   if (showMessages || showMatches) {
     return (
       <div>
@@ -89,6 +95,7 @@ function App() {
           <button onClick={() => setClaimPage('submit')}>Submit Claim</button>
           <button onClick={() => setClaimPage('review')}>Claims Review</button>
           <button onClick={() => setShowItemReport(true)}>Submit Item Report</button>
+          <button onClick={() => setShowMyReports(true)}>My Reports</button>
           <button onClick={() => setShowMatches(true)}>Potential Matches</button>
         </nav>
 

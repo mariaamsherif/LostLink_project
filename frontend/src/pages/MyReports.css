@@ -1,0 +1,337 @@
+
+/* My Reports page (Use Case 3) - same colours as SubmitItemReport.css */
+
+.myreports-page {
+    min-height: 100vh;
+    background: #f5f7f6;
+    padding: 30px 20px 60px;
+    font-family: Arial, sans-serif;
+    box-sizing: border-box;
+    text-align: left;
+}
+
+.myreports-back {
+    background: none;
+    border: none;
+    color: #263d35;
+    font-size: 15px;
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+.myreports-container {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.myreports-header h1 {
+    color: #203c32;
+    font-size: 30px;
+    margin: 0 0 8px;
+}
+
+.myreports-header p {
+    color: #777;
+    margin: 0 0 24px;
+}
+
+/* ---------- Notifications ---------- */
+
+.myreports-notice,
+.myreports-error {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 15px;
+}
+
+.myreports-notice.success {
+    background: #e3f3ea;
+    color: #1d6b43;
+}
+
+.myreports-notice.error,
+.myreports-error {
+    background: #fdeaea;
+    color: #a12b2b;
+}
+
+/* ---------- Loading ---------- */
+
+.myreports-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 80px 0;
+    color: #263d35;
+}
+
+.myreports-spinner {
+    width: 36px;
+    height: 36px;
+    border: 4px solid #dce3df;
+    border-top-color: #263d35;
+    border-radius: 50%;
+    animation: myreports-spin 0.8s linear infinite;
+}
+
+@keyframes myreports-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ---------- Stats ---------- */
+
+.myreports-stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.myreports-stat {
+    background: white;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+}
+
+.myreports-stat span {
+    display: block;
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.myreports-stat strong {
+    color: #203c32;
+    font-size: 26px;
+}
+
+/* ---------- Toolbar ---------- */
+
+.myreports-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.myreports-toolbar input {
+    flex: 1 1 240px;
+}
+
+.myreports-toolbar input,
+.myreports-toolbar select {
+    padding: 11px 14px;
+    border: 1px solid #dce3df;
+    border-radius: 9px;
+    font-size: 15px;
+    background: #fff;
+    color: #263d35;
+}
+
+/* ---------- Empty state ---------- */
+
+.myreports-empty {
+    text-align: center;
+    background: white;
+    border-radius: 16px;
+    padding: 50px 20px;
+    color: #777;
+}
+
+.myreports-empty h3 {
+    color: #203c32;
+    margin: 10px 0 6px;
+}
+
+.myreports-empty-icon {
+    font-size: 40px;
+}
+
+/* ---------- Report cards ---------- */
+
+.myreports-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+.myreports-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
+}
+
+.myreports-photo {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+}
+
+.myreports-photo.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef2f0;
+    color: #999;
+    font-size: 14px;
+}
+
+.myreports-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.myreports-body h3 {
+    color: #203c32;
+    margin: 10px 0 6px;
+    font-size: 19px;
+    word-break: break-word;
+}
+
+.myreports-body p {
+    color: #555;
+    margin: 0 0 12px;
+    font-size: 15px;
+    word-break: break-word;
+}
+
+.myreports-tags {
+    display: flex;
+    gap: 8px;
+}
+
+.myreports-tag {
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+.myreports-tag.lost { background: #fdeaea; color: #a12b2b; }
+.myreports-tag.found { background: #e3f3ea; color: #1d6b43; }
+.myreports-tag.active { background: #e8eefc; color: #2b4ea1; }
+.myreports-tag.resolved { background: #eeeeee; color: #555; }
+
+.myreports-details {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px;
+    color: #555;
+    font-size: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* ---------- Buttons ---------- */
+
+.myreports-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.myreports-actions button {
+    flex: 1;
+    padding: 11px;
+    border-radius: 9px;
+    font-size: 15px;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+.myreports-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.myreports-edit-btn,
+.myreports-save {
+    background: #263d35;
+    color: white;
+}
+
+.myreports-delete-btn {
+    background: white;
+    color: #a12b2b;
+    border-color: #a12b2b !important;
+}
+
+.myreports-cancel {
+    background: white;
+    color: #263d35;
+    border-color: #dce3df !important;
+}
+
+/* ---------- Edit form ---------- */
+
+.myreports-edit {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.myreports-edit label {
+    color: #263d35;
+    font-weight: 600;
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+.myreports-edit input,
+.myreports-edit textarea,
+.myreports-edit select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #dce3df;
+    border-radius: 9px;
+    font-size: 15px;
+    background: #fff;
+    color: #263d35;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.myreports-edit textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.myreports-preview {
+    width: 100%;
+    max-height: 160px;
+    object-fit: cover;
+    border-radius: 9px;
+}
+
+.myreports-edit .myreports-actions {
+    margin-top: 12px;
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 768px) {
+    .myreports-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .myreports-toolbar select {
+        flex: 1 1 45%;
+    }
+
+    .myreports-header h1 {
+        font-size: 24px;
+    }
+}

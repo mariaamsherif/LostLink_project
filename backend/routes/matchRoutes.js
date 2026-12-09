@@ -19,7 +19,12 @@ router.get("/", protect, async (req, res) => {
             .populate("reviewedBy", "name email")
             .sort({ similarityScore: -1, createdAt: -1 });
 
-        return res.status(200).json(matches);
+        // Use Case 3: hide matches whose lost or found report was deleted
+        const validMatches = matches.filter(
+            match => match.lostItem && match.foundItem
+        );
+
+        return res.status(200).json(validMatches);
     } catch (error) {
         return res.status(500).json({
             message: "Failed to retrieve matches."

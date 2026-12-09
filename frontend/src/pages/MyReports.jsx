@@ -1,0 +1,481 @@
+
+import { useEffect, useState } from "react";
+import "./MyReports.css";
+
+const API_URL = "http://localhost:3000/api/items";
+
+const CATEGORIES = [
+    "Electronics",
+    "Bags",
+    "Clothing",
+    "Accessories",
+    "Documents",
+    "Other"
+];
+
+// Turn a date from MongoDB into "YYYY-MM-DD" for <input type="date">
+const toInputDate = (date) => new Date(date).toISOString().split("T")[0];
+
+function MyReports({ onBack }) {
+    const token = localStorage.getItem("token");
+
+    const [reports, setReports] = useState([]);
+    const [loading, setLoading] = useState(Boolean(token));
+    const [error, setError] = useState(
+        token ? "" : "Please log in to see your reports."
+    );
+    const [notice, setNotice] = useState(null); // { type: "success" | "error", text }
+
+    // Search, filters and sorting
+    const [search, setSearch] = useState("");
+    const [typeFilter, setTypeFilter] = useState("all");
+    const [statusFilter, setStatusFilter] = useState("all");
+    const [sortOrder, setSortOrder] = useState("newest");
+
+    // Editing
+    const [editingId, setEditingId] = useState(null);
+    const [editForm, setEditForm] = useState({});
+    const [saving, setSaving] = useState(false);
+    const [deletingId, setDeletingId] = useState(null);
+
+    // Show a notification for a few seconds
+    const showNotice = (type, text) => {
+        setNotice({ type, text });
+        setTimeout(() => setNotice(null), 4000);
+    };
+
+    // GET /api/items/mine - load the user's reports when the page opens
+    useEffect(() => {
+        if (!token) return;
+
+        const fetchReports = async () => {
+            try {
+                const response = await fetch(`${API_URL}/mine`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Failed to load your reports.");
+                }
+
+                setReports(data.reports);
+
+            } catch (err) {
+                setError(err.message);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchReports();
+    }, [token]);
+
+    // ---------- Edit ----------
+
+    const startEdit = (report) => {
+        setEditingId(report._id);
+        setEditForm({
+            title: report.title,
+            description: report.description,
+            category: report.category,
+            location: report.location,
+            date: toInputDate(report.date),
+            photo: report.photo || "",
+            status: report.status
+        });
+    };
+
+    const cancelEdit = () => {
+        setEditingId(null);
+        setEditForm({});
+    };
+
+    const handleEditChange = (e) => {
+        setEditForm({ ...editForm, [e.target.name]: e.target.value });
+    };
+
+    const handleEditPhoto = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            showNotice("error", "Please select an image file.");
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            showNotice("error", "Image must be smaller than 5MB.");
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            setEditForm(prev => ({ ...prev, photo: reader.result }));
+        };
+        reader.readAsDataURL(file);
+    };
+
+    // PUT /api/items/:id
+    const saveEdit = async (e) => {
+        e.preventDefault();
+
+        try {
+            setSaving(true);
+
+            const response = await fetch(`${API_URL}/${editingId}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify(editForm)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Failed to update report.");
+            }
+
+            // Replace the old report with the updated one from the server
+            setReports(prev =>
+                prev.map(r => (r._id === editingId ? data.report : r))
+            );
+
+            cancelEdit();
+            showNotice("success", "Report updated successfully. Potential matches were recalculated.");
+
+        } catch (err) {
+            showNotice("error", err.message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    // ---------- Delete ----------
+
+    // DELETE /api/items/:id
+    const deleteReport = async (report) => {
+        const confirmed = window.confirm(
+            `Delete "${report.title}"? This cannot be undone.`
+        );
+        if (!confirmed) return;
+
+        try {
+            setDeletingId(report._id);
+
+            const response = await fetch(`${API_URL}/${report._id}`, {
+                method: "DELETE",
+                headers: { Authorization: `Bearer ${token}` }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Failed to delete report.");
+            }
+
+            // Remove it from the page right away
+            setReports(prev => prev.filter(r => r._id !== report._id));
+            showNotice("success", "Report deleted successfully.");
+
+        } catch (err) {
+            showNotice("error", err.message);
+        } finally {
+            setDeletingId(null);
+        }
+    };
+
+    // ---------- Counts, search, filters, sorting ----------
+
+    const lostCount = reports.filter(r => r.reportType === "lost").length;
+    const foundCount = reports.filter(r => r.reportType === "found").length;
+    const activeCount = reports.filter(r => r.status === "active").length;
+    const resolvedCount = reports.filter(r => r.status === "resolved").length;
+
+    const visibleReports = reports
+        .filter(r => r.title.toLowerCase().includes(search.toLowerCase()))
+        .filter(r => typeFilter === "all" || r.reportType === typeFilter)
+        .filter(r => statusFilter === "all" || r.status === statusFilter)
+        .sort((a, b) => {
+            const diff = new Date(a.createdAt) - new Date(b.createdAt);
+            return sortOrder === "newest" ? -diff : diff;
+        });
+
+    // ---------- Page ----------
+
+    if (loading) {
+        return (
+            <div className="myreports-page">
+                <div className="myreports-loading">
+                    <div className="myreports-spinner"></div>
+                    Loading your reports...
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="myreports-page">
+            {onBack && (
+                <button className="myreports-back" onClick={onBack}>
+                    ← Back to Home
+                </button>
+            )}
+
+            <div className="myreports-container">
+                <div className="myreports-header">
+                    <h1>My Reports</h1>
+                    <p>View, edit and delete the items you have reported.</p>
+                </div>
+
+                {notice && (
+                    <div className={`myreports-notice ${notice.type}`}>
+                        {notice.text}
+                    </div>
+                )}
+
+                {error ? (
+                    <div className="myreports-error">{error}</div>
+                ) : (
+                    <>
+                        <div className="myreports-stats">
+                            <div className="myreports-stat">
+                                <span>Total</span>
+                                <strong>{reports.length}</strong>
+                            </div>
+                            <div className="myreports-stat">
+                                <span>Lost</span>
+                                <strong>{lostCount}</strong>
+                            </div>
+                            <div className="myreports-stat">
+                                <span>Found</span>
+                                <strong>{foundCount}</strong>
+                            </div>
+                            <div className="myreports-stat">
+                                <span>Active</span>
+                                <strong>{activeCount}</strong>
+                            </div>
+                            <div className="myreports-stat">
+                                <span>Resolved</span>
+                                <strong>{resolvedCount}</strong>
+                            </div>
+                        </div>
+
+                        <div className="myreports-toolbar">
+                            <input
+                                type="search"
+                                placeholder="Search by item name..."
+                                value={search}
+                                onChange={e => setSearch(e.target.value)}
+                                aria-label="Search by item name"
+                            />
+
+                            <select
+                                value={typeFilter}
+                                onChange={e => setTypeFilter(e.target.value)}
+                                aria-label="Filter by report type"
+                            >
+                                <option value="all">Lost & Found</option>
+                                <option value="lost">Lost only</option>
+                                <option value="found">Found only</option>
+                            </select>
+
+                            <select
+                                value={statusFilter}
+                                onChange={e => setStatusFilter(e.target.value)}
+                                aria-label="Filter by status"
+                            >
+                                <option value="all">All statuses</option>
+                                <option value="active">Active</option>
+                                <option value="resolved">Resolved</option>
+                            </select>
+
+                            <select
+                                value={sortOrder}
+                                onChange={e => setSortOrder(e.target.value)}
+                                aria-label="Sort reports"
+                            >
+                                <option value="newest">Newest first</option>
+                                <option value="oldest">Oldest first</option>
+                            </select>
+                        </div>
+
+                        {reports.length === 0 ? (
+                            <div className="myreports-empty">
+                                <div className="myreports-empty-icon">📭</div>
+                                <h3>You have no reports yet</h3>
+                                <p>Reports you submit for lost or found items will appear here.</p>
+                            </div>
+                        ) : visibleReports.length === 0 ? (
+                            <div className="myreports-empty">
+                                <h3>No reports match your search</h3>
+                                <p>Try a different name or filter.</p>
+                            </div>
+                        ) : (
+                            <div className="myreports-list">
+                                {visibleReports.map(report => (
+                                    <article className="myreports-card" key={report._id}>
+                                        {editingId === report._id ? (
+                                            <form className="myreports-edit" onSubmit={saveEdit}>
+                                                <label>Item Name</label>
+                                                <input
+                                                    name="title"
+                                                    value={editForm.title}
+                                                    onChange={handleEditChange}
+                                                    maxLength={100}
+                                                    required
+                                                />
+
+                                                <label>Description</label>
+                                                <textarea
+                                                    name="description"
+                                                    value={editForm.description}
+                                                    onChange={handleEditChange}
+                                                    required
+                                                />
+
+                                                <label>Category</label>
+                                                <select
+                                                    name="category"
+                                                    value={editForm.category}
+                                                    onChange={handleEditChange}
+                                                    required
+                                                >
+                                                    {/* keep an old category that is not in the list */}
+                                                    {!CATEGORIES.includes(editForm.category) && (
+                                                        <option value={editForm.category}>
+                                                            {editForm.category}
+                                                        </option>
+                                                    )}
+                                                    {CATEGORIES.map(c => (
+                                                        <option key={c} value={c}>{c}</option>
+                                                    ))}
+                                                </select>
+
+                                                <label>Location</label>
+                                                <input
+                                                    name="location"
+                                                    value={editForm.location}
+                                                    onChange={handleEditChange}
+                                                    required
+                                                />
+
+                                                <label>Date</label>
+                                                <input
+                                                    type="date"
+                                                    name="date"
+                                                    value={editForm.date}
+                                                    onChange={handleEditChange}
+                                                    max={new Date().toISOString().split("T")[0]}
+                                                    required
+                                                />
+
+                                                <label>Status</label>
+                                                <select
+                                                    name="status"
+                                                    value={editForm.status}
+                                                    onChange={handleEditChange}
+                                                >
+                                                    <option value="active">Active</option>
+                                                    <option value="resolved">Resolved</option>
+                                                </select>
+
+                                                <label>Photo</label>
+                                                {editForm.photo && (
+                                                    <img
+                                                        src={editForm.photo}
+                                                        alt="Item preview"
+                                                        className="myreports-preview"
+                                                    />
+                                                )}
+                                                <input
+                                                    type="file"
+                                                    accept="image/*"
+                                                    onChange={handleEditPhoto}
+                                                />
+
+                                                <div className="myreports-actions">
+                                                    <button
+                                                        type="submit"
+                                                        className="myreports-save"
+                                                        disabled={saving}
+                                                    >
+                                                        {saving ? "Saving..." : "Save Changes"}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="myreports-cancel"
+                                                        onClick={cancelEdit}
+                                                        disabled={saving}
+                                                    >
+                                                        Cancel
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        ) : (
+                                            <>
+                                                {report.photo ? (
+                                                    <img
+                                                        src={report.photo}
+                                                        alt={report.title}
+                                                        className="myreports-photo"
+                                                    />
+                                                ) : (
+                                                    <div className="myreports-photo placeholder">
+                                                        No photo
+                                                    </div>
+                                                )}
+
+                                                <div className="myreports-body">
+                                                    <div className="myreports-tags">
+                                                        <span className={`myreports-tag ${report.reportType}`}>
+                                                            {report.reportType}
+                                                        </span>
+                                                        <span className={`myreports-tag ${report.status}`}>
+                                                            {report.status}
+                                                        </span>
+                                                    </div>
+
+                                                    <h3>{report.title}</h3>
+                                                    <p>{report.description}</p>
+
+                                                    <ul className="myreports-details">
+                                                        <li>🏷️ {report.category}</li>
+                                                        <li>📍 {report.location}</li>
+                                                        <li>📅 {new Date(report.date).toLocaleDateString()}</li>
+                                                    </ul>
+
+                                                    <div className="myreports-actions">
+                                                        <button
+                                                            className="myreports-edit-btn"
+                                                            onClick={() => startEdit(report)}
+                                                            disabled={editingId !== null}
+                                                        >
+                                                            Edit
+                                                        </button>
+                                                        <button
+                                                            className="myreports-delete-btn"
+                                                            onClick={() => deleteReport(report)}
+                                                            disabled={deletingId === report._id}
+                                                        >
+                                                            {deletingId === report._id ? "Deleting..." : "Delete"}
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </>
+                                        )}
+                                    </article>
+                                ))}
+                            </div>
+                        )}
+                    </>
+                )}
+            </div>
+        </div>
+    );
+}
+
+export default MyReports;
