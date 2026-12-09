@@ -23,10 +23,9 @@ app.use("/api/items", itemReportRoutes);
 app.use("/api/matches", matchRoutes);
 
 app.get("/api/health", (req, res) => {
-    res.status(200).json({
-        status: "ok",
-        message: "LostLink backend is running!"
-    });
+  res.status(200).json({
+    status: "ok"
+  });
 });
 
 const PORT = process.env.PORT || 3000;

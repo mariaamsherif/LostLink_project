@@ -77,11 +77,7 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true }, // stored hashed, never as plain text
-  role: {
-    type: String,
-    enum: ["user", "department", "admin"],
-    default: "user"
-  }
+  
 });
 ```
 
@@ -101,16 +97,15 @@ const itemReportSchema = new mongoose.Schema({
   date: { type: Date, required: true },
   photo: { type: String },
   status: {
-    type: String,
-    enum: ["active", "matched", "recovered"],
-    default: "active"
-  },
+  type: String,
+  enum: ["active", "resolved"],
+  default: "active"
+},
   user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true }
 });
 ```
 
 ### Match
-
 ```js
 const matchSchema = new mongoose.Schema({
   lostItem: {
@@ -127,33 +122,33 @@ const matchSchema = new mongoose.Schema({
     type: String,
     enum: ["pending", "accepted", "rejected"],
     default: "pending"
+  },
+  similarityScore: {
+    type: Number,
+    min: 0,
+    max: 100,
+    default: 0
+  },
+  matchingReasons: {
+    type: [String],
+    default: []
+  },
+  matchLevel: {
+    type: String,
+    enum: ["high", "medium", "low"],
+    default: "low"
+  },
+  reviewedBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    default: null
+  },
+  reviewDate: {
+    type: Date,
+    default: null
   }
 });
-```
 
-### Message
-
-```js
-const messageSchema = new mongoose.Schema({
-  sender: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true
-  },
-  receiver: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true
-  },
-  match: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Match",
-    required: true
-  },
-  content: { type: String, required: true },
-  createdAt: { type: Date, default: Date.now }
-});
-```
 
 ### Claim
 
@@ -182,29 +177,37 @@ const claimSchema = new mongoose.Schema({
 });
 ```
 
+
 ## 6. Run it locally
 
-> Leave this section as it is until Submission 2 (Thursday 10 December 2026,
-> 23:59). Then fill it in: we follow these steps to run your project.
-
 ### Back end
+
+Open a terminal in the project folder and run:
 
 ```bash
 cd backend
 npm install
-# create backend/.env from backend/.env.example (see the table below)
+```
+
+Create a `.env` file inside the `backend` folder using `.env.example`, then add your own environment variable values.
+
+Start the backend:
+
+```bash
 npm start
 ```
 
-The API runs on http://localhost:3000.
+The API runs at `http://localhost:3000`.
 
-| Variable in `.env` | What it is |
+| Variable | Purpose |
 |---|---|
-| `MONGODB_URI` | The connection string of your MongoDB Atlas database |
-| `JWT_SECRET` | Any long random text, used to sign login tokens |
-| [Any other variable] | [What it is] |
+| `MONGODB_URI` | MongoDB connection string used to connect to the database. |
+| `JWT_SECRET` | Secret key used to sign and verify authentication tokens. |
+| `PORT` | Port used by the backend server. The default is 3000. |
 
 ### Front end
+
+Open a **second terminal** in the project folder and run:
 
 ```bash
 cd frontend
@@ -212,4 +215,4 @@ npm install
 npm run dev
 ```
 
-The app runs on [the address `npm run dev` prints, e.g. http://localhost:5173].
+Open the local URL printed by Vite in the terminal, usually `http://localhost:5173`.
