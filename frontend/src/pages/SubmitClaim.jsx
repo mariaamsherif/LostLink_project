@@ -26,8 +26,8 @@ function SubmitClaim() {
                 method: "POST",
                 headers: getHeaders(),
                 body: JSON.stringify({
-                    itemReport,
-                    proofDescription
+                    itemReport: itemReport.trim(),
+                    proofDescription: proofDescription.trim()
                 })
             });
 
@@ -78,6 +78,7 @@ function SubmitClaim() {
                     type="text"
                     value={itemReport}
                     onChange={e => setItemReport(e.target.value)}
+                    placeholder="Enter the item report ID"
                     required
                 />
 
@@ -99,13 +100,24 @@ function SubmitClaim() {
 
             <button onClick={loadClaims}>Refresh Claims</button>
 
+            {claims.length === 0 && (
+                <p>No claims to display.</p>
+            )}
+
             {claims.map(claim => (
                 <article className="claim-card" key={claim._id}>
                     <p>Item: {claim.itemReport}</p>
                     <p>Proof: {claim.proofDescription}</p>
+
                     <p className={`claim-status ${claim.status}`}>
                         Status: {claim.status}
                     </p>
+
+                    {claim.itemStatus === "recovered" && (
+                        <p style={{ color: "green", fontWeight: "bold" }}>
+                            Item Recovered Successfully
+                        </p>
+                    )}
                 </article>
             ))}
         </main>

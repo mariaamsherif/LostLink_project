@@ -43,7 +43,7 @@ const itemReportSchema = new mongoose.Schema(
         },
         status: {
             type: String,
-            enum: ["active", "resolved"],
+            enum: ["active", "resolved", "recovered"],
             default: "active"
         }
     },
