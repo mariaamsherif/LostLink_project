@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import "./Matches.css";
 
-function Matches() {
+function Matches({ onOpenMessages }) {
     const [matches, setMatches] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -16,7 +16,6 @@ function Matches() {
 
             const token = localStorage.getItem("token");
 
-            // Generate smart matches
             const generateResponse = await fetch(
                 "http://localhost:3000/api/matches/generate",
                 {
@@ -36,7 +35,6 @@ function Matches() {
                 );
             }
 
-            // Retrieve updated matches
             const response = await fetch(
                 "http://localhost:3000/api/matches",
                 {
@@ -91,11 +89,9 @@ function Matches() {
                 throw new Error(data.message || "Failed to update match.");
             }
 
-            const updatedMatch = data.match;
-
             setMatches(previous =>
                 previous.map(match =>
-                    match._id === matchId ? updatedMatch : match
+                    match._id === matchId ? data.match : match
                 )
             );
 
@@ -116,8 +112,12 @@ function Matches() {
 
     if (loading) {
         return (
-            <div className="matches-loading">
-                Analyzing reports and finding similar items...
+            <div className="matches-page">
+                <div className="matches-loading">
+                    <div className="matches-spinner"></div>
+                    <h3>Finding Your Connections...</h3>
+                    <p>Analyzing reports and looking for similar items.</p>
+                </div>
             </div>
         );
     }
@@ -126,9 +126,13 @@ function Matches() {
         <div className="matches-page">
             <div className="matches-header">
                 <div>
-                    <p className="matches-eyebrow">LOSTLINK MANAGEMENT</p>
-                    <h1>Potential Matches</h1>
-                    <p>Review possible matches between lost and found belongings.</p>
+                    <p className="matches-eyebrow">LOSTLINK SMART MATCHING</p>
+                    <h1>Let's Reconnect What's Lost.</h1>
+                    <p>
+                        Discover possible matches between lost and found
+                        items. Review the details and help belongings
+                        find their way home.
+                    </p>
                 </div>
 
                 <button
@@ -136,7 +140,7 @@ function Matches() {
                     onClick={fetchMatches}
                     disabled={loading}
                 >
-                    ↻ Refresh & Find Matches
+                    ↻ Find New Matches
                 </button>
             </div>
 
@@ -145,14 +149,17 @@ function Matches() {
                     <span>Total Matches</span>
                     <strong>{matches.length}</strong>
                 </div>
+
                 <div className="match-stat">
-                    <span>Pending Review</span>
+                    <span>Awaiting Review</span>
                     <strong>{pendingCount}</strong>
                 </div>
+
                 <div className="match-stat">
                     <span>Accepted</span>
                     <strong>{acceptedCount}</strong>
                 </div>
+
                 <div className="match-stat">
                     <span>Rejected</span>
                     <strong>{rejectedCount}</strong>
@@ -160,7 +167,10 @@ function Matches() {
             </div>
 
             <div className="matches-toolbar">
-                <h2>Match Requests</h2>
+                <div>
+                    <h2>Your Potential Matches</h2>
+                    <p>Review the suggestions generated for your reports.</p>
+                </div>
 
                 <select
                     value={filter}
@@ -178,12 +188,16 @@ function Matches() {
 
             {filteredMatches.length === 0 ? (
                 <div className="matches-empty">
-                    <div className="matches-empty-icon">⌕</div>
-                    <h3>No matches found</h3>
+                    <div className="matches-empty-icon">🔎</div>
+                    <h3>
+                        {matches.length === 0
+                            ? "Your next connection could be just around the corner!"
+                            : "No matches in this category"}
+                    </h3>
                     <p>
                         {matches.length === 0
-                            ? "No similar lost and found reports were identified yet."
-                            : "There are no matches in this category."}
+                            ? "We haven't identified similar lost and found reports yet. Try refreshing later as new reports are submitted."
+                            : "Try selecting another filter to see more matches."}
                     </p>
                 </div>
             ) : (
@@ -192,7 +206,7 @@ function Matches() {
                         <article className="match-card" key={match._id}>
                             <div className="match-card-top">
                                 <span className="match-label">
-                                    SMART POTENTIAL MATCH
+                                    ✦ SMART POTENTIAL MATCH
                                 </span>
 
                                 <span className={`match-status ${match.status}`}>
@@ -205,9 +219,8 @@ function Matches() {
                                     <span className="match-item-type">
                                         SIMILARITY SCORE
                                     </span>
-                                    <h2>
-                                        {match.similarityScore ?? 0}%
-                                    </h2>
+                                    <h2>{match.similarityScore ?? 0}%</h2>
+                                    <p>How closely these reports match</p>
                                 </div>
 
                                 <span className={`match-status ${match.matchLevel || "low"}`}>
@@ -219,8 +232,12 @@ function Matches() {
                                 <div className="match-item">
                                     <span className="match-item-type">LOST ITEM</span>
                                     <h3>{match.lostItem?.title || "Details unavailable"}</h3>
-                                    <p>{match.lostItem?.description || "No description available"}</p>
-                                    <small>📍 {match.lostItem?.location || "Location unavailable"}</small>
+                                    <p>
+                                        {match.lostItem?.description || "No description available"}
+                                    </p>
+                                    <small>
+                                        📍 {match.lostItem?.location || "Location unavailable"}
+                                    </small>
                                 </div>
 
                                 <div className="match-connector">↔</div>
@@ -228,14 +245,18 @@ function Matches() {
                                 <div className="match-item">
                                     <span className="match-item-type">FOUND ITEM</span>
                                     <h3>{match.foundItem?.title || "Details unavailable"}</h3>
-                                    <p>{match.foundItem?.description || "No description available"}</p>
-                                    <small>📍 {match.foundItem?.location || "Location unavailable"}</small>
+                                    <p>
+                                        {match.foundItem?.description || "No description available"}
+                                    </p>
+                                    <small>
+                                        📍 {match.foundItem?.location || "Location unavailable"}
+                                    </small>
                                 </div>
                             </div>
 
                             {match.matchingReasons?.length > 0 && (
                                 <div className="match-reasons">
-                                    <h4>Why these items were matched</h4>
+                                    <h4>✨ Why We Think These Items Match</h4>
                                     <ul>
                                         {match.matchingReasons.map((reason, index) => (
                                             <li key={index}>✓ {reason}</li>
@@ -251,27 +272,37 @@ function Matches() {
                                 </p>
                             )}
 
-                            {match.status === "pending" && (
-                                <div className="match-actions">
-                                    <button
-                                        className="match-accept"
-                                        disabled={updatingId === match._id}
-                                        onClick={() => updateMatch(match._id, "accepted")}
-                                    >
-                                        {updatingId === match._id
-                                            ? "Updating..."
-                                            : "✓ Accept Match"}
-                                    </button>
+                            <div className="match-actions">
+                                <button
+                                    type="button"
+                                    className="match-message"
+                                    onClick={onOpenMessages}
+                                >
+                                    💬 Open Messages
+                                </button>
 
-                                    <button
-                                        className="match-reject"
-                                        disabled={updatingId === match._id}
-                                        onClick={() => updateMatch(match._id, "rejected")}
-                                    >
-                                        ✕ Reject
-                                    </button>
-                                </div>
-                            )}
+                                {match.status === "pending" && (
+                                    <>
+                                        <button
+                                            className="match-accept"
+                                            disabled={updatingId === match._id}
+                                            onClick={() => updateMatch(match._id, "accepted")}
+                                        >
+                                            {updatingId === match._id
+                                                ? "Updating..."
+                                                : "✓ Accept Match"}
+                                        </button>
+
+                                        <button
+                                            className="match-reject"
+                                            disabled={updatingId === match._id}
+                                            onClick={() => updateMatch(match._id, "rejected")}
+                                        >
+                                            ✕ Reject Match
+                                        </button>
+                                    </>
+                                )}
+                            </div>
                         </article>
                     ))}
                 </div>

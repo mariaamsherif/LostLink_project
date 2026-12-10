@@ -1,0 +1,211 @@
+
+.account-page {
+  min-height: 100vh;
+  padding: 45px 20px;
+  background: linear-gradient(120deg, #eff6ff, #ffffff);
+  color: #172554;
+}
+
+.account-container {
+  max-width: 750px;
+  margin: 0 auto;
+}
+
+.account-heading {
+  text-align: center;
+  margin: 25px 0 30px;
+}
+
+.account-heading h1 {
+  font-size: 34px;
+  color: #172554;
+  margin-bottom: 10px;
+}
+
+.account-heading p,
+.password-card > p {
+  color: #64748b;
+}
+
+.account-card {
+  background: white;
+  padding: 30px;
+  margin-bottom: 25px;
+  border-radius: 20px;
+  border: 1px solid #e8efff;
+  box-shadow: 0 10px 30px rgba(37, 99, 235, 0.07);
+}
+
+.account-card h2 {
+  color: #1d4ed8;
+  font-size: 22px;
+  margin-bottom: 25px;
+}
+
+.account-card label {
+  display: block;
+  margin: 18px 0 9px;
+  font-weight: 700;
+  color: #172554;
+}
+
+.account-card input:not([type="file"]) {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  font-size: 15px;
+  outline: none;
+  background: #f8fbff;
+  color: #172554;
+}
+
+.account-card input:focus {
+  border-color: #2563eb;
+  background: white;
+}
+
+.account-card input:disabled {
+  background: #eff2f7;
+  color: #64748b;
+}
+
+.optional-label {
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.profile-picture-section {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+
+.profile-picture {
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #dbeafe;
+  box-shadow: 0 5px 15px rgba(37, 99, 235, 0.12);
+}
+
+.picture-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.upload-label {
+  display: inline-block !important;
+  margin: 0 !important;
+  padding: 11px 20px;
+  border-radius: 25px;
+  background: #eff6ff;
+  color: #2563eb !important;
+  border: 1px solid #bfdbfe;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.upload-label:hover {
+  background: #dbeafe;
+}
+
+.profile-file-input {
+  display: none;
+}
+
+.selected-file {
+  color: #64748b;
+  font-size: 12px;
+  max-width: 220px;
+  overflow-wrap: anywhere;
+}
+
+.account-card button {
+  padding: 13px 22px;
+  border-radius: 10px;
+  border: none;
+  background: #2563eb;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.account-card button:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+.account-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.account-card .account-save {
+  width: 100%;
+  margin-top: 22px;
+}
+
+.account-small-btn {
+  margin-top: 0 !important;
+}
+
+.account-back {
+  background: white;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  padding: 11px 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.account-back:hover {
+  background: #eff6ff;
+}
+
+.password-card > p {
+  margin-bottom: 15px;
+}
+
+.password-form {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #edf1f7;
+}
+
+.account-error,
+.account-success {
+  padding: 13px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
+
+.account-error {
+  color: #c62828;
+  background: #ffebee;
+}
+
+.account-success {
+  color: #16834a;
+  background: #e8f8ee;
+}
+
+@media (max-width: 600px) {
+  .account-card {
+    padding: 22px;
+  }
+
+  .profile-picture-section {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

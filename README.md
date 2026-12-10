@@ -68,87 +68,154 @@ LostLink is a web-based platform that connects people who have lost belongings w
 
 ## 5. Data model
 
-
-
 ### User
 
 ```js
-const userSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
-  password: { type: String, required: true }, // stored hashed, never as plain text
-  
-});
+const userSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    username: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+      lowercase: true
+    },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true
+    },
+    password: {
+      type: String,
+      required: true
+    },
+    profilePicture: {
+      type: String,
+      default: ""
+    }
+  },
+  {
+    timestamps: true
+  }
+);
 ```
 
 ### ItemReport
 
 ```js
-const itemReportSchema = new mongoose.Schema({
-  title: { type: String, required: true },
-  description: { type: String, required: true },
-  category: { type: String, required: true },
-  reportType: {
-    type: String,
-    enum: ["lost", "found"],
-    required: true
+const itemReportSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    description: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    category: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    reportType: {
+      type: String,
+      enum: ["lost", "found"],
+      required: true
+    },
+    location: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    date: {
+      type: Date,
+      required: true
+    },
+    photo: {
+      type: String,
+      default: ""
+    },
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true
+    },
+    status: {
+      type: String,
+      enum: ["active", "resolved"],
+      default: "active"
+    }
   },
-  location: { type: String, required: true },
-  date: { type: Date, required: true },
-  photo: { type: String },
-  status: {
-  type: String,
-  enum: ["active", "resolved"],
-  default: "active"
-},
-  user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true }
-});
+  { timestamps: true }
+);
 ```
 
 ### Match
-```js
-const matchSchema = new mongoose.Schema({
-  lostItem: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "ItemReport",
-    required: true
-  },
-  foundItem: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "ItemReport",
-    required: true
-  },
-  status: {
-    type: String,
-    enum: ["pending", "accepted", "rejected"],
-    default: "pending"
-  },
-  similarityScore: {
-    type: Number,
-    min: 0,
-    max: 100,
-    default: 0
-  },
-  matchingReasons: {
-    type: [String],
-    default: []
-  },
-  matchLevel: {
-    type: String,
-    enum: ["high", "medium", "low"],
-    default: "low"
-  },
-  reviewedBy: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    default: null
-  },
-  reviewDate: {
-    type: Date,
-    default: null
-  }
-});
 
+```js
+const matchSchema = new mongoose.Schema(
+  {
+    lostItem: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "ItemReport",
+      required: true
+    },
+    foundItem: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "ItemReport",
+      required: true
+    },
+    status: {
+      type: String,
+      enum: ["pending", "accepted", "rejected"],
+      default: "pending"
+    },
+    similarityScore: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: 0
+    },
+    matchingReasons: {
+      type: [String],
+      default: []
+    },
+    matchLevel: {
+      type: String,
+      enum: ["high", "medium", "low"],
+      default: "low"
+    },
+    reviewedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null
+    },
+    reviewDate: {
+      type: Date,
+      default: null
+    }
+  },
+  { timestamps: true }
+);
+
+matchSchema.index(
+  { lostItem: 1, foundItem: 1 },
+  { unique: true }
+);
+
+matchSchema.index({ status: 1, createdAt: -1 });
+matchSchema.index({ similarityScore: -1 });
+```
 
 ### Claim
 
@@ -168,15 +235,65 @@ const claimSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "User"
   },
-  proofDescription: { type: String, required: true },
+  proofDescription: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  proofImage: {
+    type: String,
+    default: ""
+  },
   status: {
     type: String,
     enum: ["pending", "approved", "rejected"],
     default: "pending"
   }
-});
+}, { timestamps: true });
+
+claimSchema.index(
+  { itemReport: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: "approved" }
+  }
+);
 ```
 
+### Message
+
+```js
+const messageSchema = new mongoose.Schema({
+  sender: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
+  },
+  receiver: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
+  },
+  match: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Match",
+    default: null
+  },
+  conversationKey: {
+    type: String,
+    default: null
+  },
+  content: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now
+  }
+});
+```
 
 ## 6. Run it locally
 
@@ -189,7 +306,20 @@ cd backend
 npm install
 ```
 
-Create a `.env` file inside the `backend` folder using `.env.example`, then add your own environment variable values.
+Create your environment file by copying `.env.example`:
+
+**Windows PowerShell:**
+```powershell
+Copy-Item .env.example .env
+```
+
+Open the newly created `.env` file and enter your own environment variable values.
+
+| Variable | Purpose |
+|---|---|
+| `MONGODB_URI` | MongoDB connection string used to connect to the database. |
+| `JWT_SECRET` | Secret key used to sign and verify authentication tokens. |
+| `PORT` | Port used by the backend server. The default is 3000. |
 
 Start the backend:
 
@@ -198,12 +328,6 @@ npm start
 ```
 
 The API runs at `http://localhost:3000`.
-
-| Variable | Purpose |
-|---|---|
-| `MONGODB_URI` | MongoDB connection string used to connect to the database. |
-| `JWT_SECRET` | Secret key used to sign and verify authentication tokens. |
-| `PORT` | Port used by the backend server. The default is 3000. |
 
 ### Front end
 

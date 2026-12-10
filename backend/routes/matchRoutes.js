@@ -7,6 +7,31 @@ import { generatePotentialMatches } from "../controllers/matchController.js";
 
 const router = express.Router();
 
+const populateMatch = async (match) => {
+    await match.populate([
+        {
+            path: "lostItem",
+            populate: {
+                path: "user",
+                select: "name email"
+            }
+        },
+        {
+            path: "foundItem",
+            populate: {
+                path: "user",
+                select: "name email"
+            }
+        },
+        {
+            path: "reviewedBy",
+            select: "name email"
+        }
+    ]);
+
+    return match;
+};
+
 // POST: Generate smart potential matches
 router.post("/generate", protect, generatePotentialMatches);
 
@@ -14,18 +39,31 @@ router.post("/generate", protect, generatePotentialMatches);
 router.get("/", protect, async (req, res) => {
     try {
         const matches = await Match.find()
-            .populate("lostItem")
-            .populate("foundItem")
+            .populate({
+                path: "lostItem",
+                populate: {
+                    path: "user",
+                    select: "name email"
+                }
+            })
+            .populate({
+                path: "foundItem",
+                populate: {
+                    path: "user",
+                    select: "name email"
+                }
+            })
             .populate("reviewedBy", "name email")
             .sort({ similarityScore: -1, createdAt: -1 });
 
-        // Use Case 3: hide matches whose lost or found report was deleted
         const validMatches = matches.filter(
             match => match.lostItem && match.foundItem
         );
 
         return res.status(200).json(validMatches);
     } catch (error) {
+        console.error("Retrieve matches error:", error);
+
         return res.status(500).json({
             message: "Failed to retrieve matches."
         });
@@ -69,12 +107,7 @@ router.patch("/:matchId", protect, async (req, res) => {
         match.reviewDate = new Date();
 
         await match.save();
-
-        await match.populate([
-            { path: "lostItem" },
-            { path: "foundItem" },
-            { path: "reviewedBy", select: "name email" }
-        ]);
+        await populateMatch(match);
 
         return res.status(200).json({
             message: `Match ${status} successfully.`,
@@ -82,6 +115,8 @@ router.patch("/:matchId", protect, async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Update match error:", error);
+
         return res.status(500).json({
             message: "Failed to update match."
         });

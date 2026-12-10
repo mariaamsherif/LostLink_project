@@ -4,6 +4,7 @@ import './Auth.css'
 
 function Register({ onLoginClick, onSuccess }) {
   const [name, setName] = useState('')
+  const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
@@ -20,7 +21,7 @@ function Register({ onLoginClick, onSuccess }) {
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ name, email, password })
+        body: JSON.stringify({ name, username, email, password })
       })
 
       const data = await response.json()
@@ -53,6 +54,15 @@ function Register({ onLoginClick, onSuccess }) {
           placeholder="Enter your full name"
           value={name}
           onChange={(e) => setName(e.target.value)}
+          required
+        />
+
+        <label>Username</label>
+        <input
+          type="text"
+          placeholder="Choose a username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
           required
         />
 

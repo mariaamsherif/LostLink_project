@@ -106,6 +106,29 @@ export const getMyReports = async (req, res) => {
     }
 };
 
+// GET /api/items/found - browse all active found items
+export const getFoundItems = async (req, res) => {
+    try {
+        const reports = await ItemReport.find({
+            reportType: "found",
+            status: "active"
+        })
+            .sort({ createdAt: -1 })
+            .populate("user", "name");
+
+        return res.status(200).json({
+            message: "Found items retrieved successfully.",
+            count: reports.length,
+            reports
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: "Failed to retrieve found items."
+        });
+    }
+};
+
+
 // PUT /api/items/:id - edit one of the user's reports
 export const updateItemReport = async (req, res) => {
     try {

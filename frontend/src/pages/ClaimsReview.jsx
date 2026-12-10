@@ -9,6 +9,7 @@ function ClaimsReview() {
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
+    const [hasLoaded, setHasLoaded] = useState(false);
 
     const getHeaders = () => ({
         "Content-Type": "application/json",
@@ -32,6 +33,7 @@ function ClaimsReview() {
             }
 
             setClaims(data);
+            setHasLoaded(true);
         } catch (err) {
             setError(err.message);
         } finally {
@@ -122,7 +124,9 @@ function ClaimsReview() {
             {error && <p role="alert">{error}</p>}
             {message && <p>{message}</p>}
 
-            {claims.length === 0 && <p>No claims to display.</p>}
+            {hasLoaded && claims.length === 0 && !loading && (
+                <p>No claims yet.</p>
+            )}
 
             {claims.map(claim => (
                 <article className="claim-card" key={claim._id}>

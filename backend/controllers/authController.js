@@ -4,9 +4,11 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
 // REGISTER
+
+
 export const register = async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, username, email, password } = req.body;
 
         if (!name || !email || !password) {
             return res.status(400).json({
@@ -14,19 +16,37 @@ export const register = async (req, res) => {
             });
         }
 
-        const existingUser = await User.findOne({ email });
+        const normalizedEmail = email.trim().toLowerCase();
+        const normalizedUsername = username?.trim().toLowerCase();
 
-        if (existingUser) {
+        const existingEmail = await User.findOne({
+            email: normalizedEmail
+        });
+
+        if (existingEmail) {
             return res.status(409).json({
                 message: "Email already registered"
             });
         }
 
+        if (normalizedUsername) {
+            const existingUsername = await User.findOne({
+                username: normalizedUsername
+            });
+
+            if (existingUsername) {
+                return res.status(409).json({
+                    message: "Username already taken"
+                });
+            }
+        }
+
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const newUser = await User.create({
-            name,
-            email,
+            name: name.trim(),
+            ...(normalizedUsername && { username: normalizedUsername }),
+            email: normalizedEmail,
             password: hashedPassword
         });
 

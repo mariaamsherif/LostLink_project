@@ -21,12 +21,17 @@ const claimSchema = new mongoose.Schema({
         required: true,
         trim: true
     },
+    proofImage: {
+        type: String,
+        default: ""
+    },
     status: {
         type: String,
         enum: ["pending", "approved", "rejected"],
         default: "pending"
     }
 }, { timestamps: true });
+
 claimSchema.index(
     { itemReport: 1 },
     {
@@ -34,6 +39,7 @@ claimSchema.index(
         partialFilterExpression: { status: "approved" }
     }
 );
+
 const Claim = mongoose.model("Claim", claimSchema);
 
 export default Claim;

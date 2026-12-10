@@ -1,9 +1,7 @@
 
-/* My Reports page (Use Case 3) - same colours as SubmitItemReport.css */
-
 .myreports-page {
     min-height: 100vh;
-    background: #f5f7f6;
+    background: linear-gradient(135deg, #eff6ff, #ffffff);
     padding: 30px 20px 60px;
     font-family: Arial, sans-serif;
     box-sizing: border-box;
@@ -11,12 +9,20 @@
 }
 
 .myreports-back {
-    background: none;
-    border: none;
-    color: #263d35;
+    background: white;
+    border: 1px solid #dbeafe;
+    color: #2563eb;
     font-size: 15px;
+    font-weight: 600;
     cursor: pointer;
     margin-bottom: 20px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    transition: 0.2s;
+}
+
+.myreports-back:hover {
+    background: #eff6ff;
 }
 
 .myreports-container {
@@ -24,18 +30,34 @@
     margin: 0 auto;
 }
 
+/* Header */
+
+.myreports-eyebrow {
+    display: inline-block;
+    color: #2563eb;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    padding: 7px 14px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 14px;
+}
+
 .myreports-header h1 {
-    color: #203c32;
-    font-size: 30px;
+    color: #172554;
+    font-size: 32px;
+    line-height: 1.3;
     margin: 0 0 8px;
 }
 
 .myreports-header p {
-    color: #777;
+    color: #64748b;
     margin: 0 0 24px;
 }
 
-/* ---------- Notifications ---------- */
+/* Notifications */
 
 .myreports-notice,
 .myreports-error {
@@ -46,17 +68,19 @@
 }
 
 .myreports-notice.success {
-    background: #e3f3ea;
-    color: #1d6b43;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
 }
 
 .myreports-notice.error,
 .myreports-error {
-    background: #fdeaea;
-    color: #a12b2b;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
 }
 
-/* ---------- Loading ---------- */
+/* Loading */
 
 .myreports-loading {
     display: flex;
@@ -64,14 +88,14 @@
     align-items: center;
     gap: 14px;
     padding: 80px 0;
-    color: #263d35;
+    color: #172554;
 }
 
 .myreports-spinner {
     width: 36px;
     height: 36px;
-    border: 4px solid #dce3df;
-    border-top-color: #263d35;
+    border: 4px solid #dbeafe;
+    border-top-color: #2563eb;
     border-radius: 50%;
     animation: myreports-spin 0.8s linear infinite;
 }
@@ -80,7 +104,7 @@
     to { transform: rotate(360deg); }
 }
 
-/* ---------- Stats ---------- */
+/* Stats */
 
 .myreports-stats {
     display: grid;
@@ -91,24 +115,25 @@
 
 .myreports-stat {
     background: white;
-    border-radius: 14px;
+    border: 1px solid #dbeafe;
+    border-radius: 16px;
     padding: 16px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 5px 20px rgba(37, 99, 235, 0.06);
 }
 
 .myreports-stat span {
     display: block;
-    color: #777;
+    color: #64748b;
     font-size: 14px;
     margin-bottom: 6px;
 }
 
 .myreports-stat strong {
-    color: #203c32;
+    color: #172554;
     font-size: 26px;
 }
 
-/* ---------- Toolbar ---------- */
+/* Toolbar */
 
 .myreports-toolbar {
     display: flex;
@@ -124,25 +149,34 @@
 .myreports-toolbar input,
 .myreports-toolbar select {
     padding: 11px 14px;
-    border: 1px solid #dce3df;
-    border-radius: 9px;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
     font-size: 15px;
-    background: #fff;
-    color: #263d35;
+    background: white;
+    color: #172554;
+    box-sizing: border-box;
 }
 
-/* ---------- Empty state ---------- */
+.myreports-toolbar input:focus,
+.myreports-toolbar select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Empty state */
 
 .myreports-empty {
     text-align: center;
     background: white;
-    border-radius: 16px;
+    border: 1px solid #dbeafe;
+    border-radius: 18px;
     padding: 50px 20px;
-    color: #777;
+    color: #64748b;
 }
 
 .myreports-empty h3 {
-    color: #203c32;
+    color: #172554;
     margin: 10px 0 6px;
 }
 
@@ -150,7 +184,7 @@
     font-size: 40px;
 }
 
-/* ---------- Report cards ---------- */
+/* Report cards */
 
 .myreports-list {
     display: grid;
@@ -161,11 +195,18 @@
 
 .myreports-card {
     background: white;
-    border-radius: 16px;
+    border: 1px solid #dbeafe;
+    border-radius: 18px;
     overflow: hidden;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.07);
     display: flex;
     flex-direction: column;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.myreports-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.11);
 }
 
 .myreports-photo {
@@ -179,8 +220,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #eef2f0;
-    color: #999;
+    background: #eff6ff;
+    color: #64748b;
     font-size: 14px;
 }
 
@@ -192,14 +233,14 @@
 }
 
 .myreports-body h3 {
-    color: #203c32;
+    color: #172554;
     margin: 10px 0 6px;
     font-size: 19px;
     word-break: break-word;
 }
 
 .myreports-body p {
-    color: #555;
+    color: #64748b;
     margin: 0 0 12px;
     font-size: 15px;
     word-break: break-word;
@@ -214,27 +255,42 @@
     font-size: 12px;
     font-weight: bold;
     text-transform: uppercase;
-    padding: 4px 10px;
+    padding: 5px 10px;
     border-radius: 20px;
 }
 
-.myreports-tag.lost { background: #fdeaea; color: #a12b2b; }
-.myreports-tag.found { background: #e3f3ea; color: #1d6b43; }
-.myreports-tag.active { background: #e8eefc; color: #2b4ea1; }
-.myreports-tag.resolved { background: #eeeeee; color: #555; }
+.myreports-tag.lost {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.myreports-tag.found {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.myreports-tag.active {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.myreports-tag.resolved {
+    background: #f1f5f9;
+    color: #475569;
+}
 
 .myreports-details {
     list-style: none;
     padding: 0;
     margin: 0 0 16px;
-    color: #555;
+    color: #64748b;
     font-size: 14px;
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
 
-/* ---------- Buttons ---------- */
+/* Buttons */
 
 .myreports-actions {
     display: flex;
@@ -245,10 +301,11 @@
 .myreports-actions button {
     flex: 1;
     padding: 11px;
-    border-radius: 9px;
+    border-radius: 10px;
     font-size: 15px;
     cursor: pointer;
     border: 1px solid transparent;
+    transition: 0.2s;
 }
 
 .myreports-actions button:disabled {
@@ -258,23 +315,36 @@
 
 .myreports-edit-btn,
 .myreports-save {
-    background: #263d35;
+    background: #2563eb;
     color: white;
+}
+
+.myreports-edit-btn:hover,
+.myreports-save:hover {
+    background: #1d4ed8;
 }
 
 .myreports-delete-btn {
     background: white;
-    color: #a12b2b;
-    border-color: #a12b2b !important;
+    color: #b91c1c;
+    border-color: #fecaca !important;
+}
+
+.myreports-delete-btn:hover {
+    background: #fef2f2;
 }
 
 .myreports-cancel {
     background: white;
-    color: #263d35;
-    border-color: #dce3df !important;
+    color: #2563eb;
+    border-color: #dbeafe !important;
 }
 
-/* ---------- Edit form ---------- */
+.myreports-cancel:hover {
+    background: #eff6ff;
+}
+
+/* Edit form */
 
 .myreports-edit {
     padding: 18px;
@@ -283,8 +353,19 @@
     gap: 8px;
 }
 
+.myreports-edit h3 {
+    color: #172554;
+    margin: 0;
+}
+
+.myreports-edit > p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0 0 8px;
+}
+
 .myreports-edit label {
-    color: #263d35;
+    color: #172554;
     font-weight: 600;
     font-size: 14px;
     margin-top: 6px;
@@ -295,13 +376,21 @@
 .myreports-edit select {
     width: 100%;
     padding: 10px 12px;
-    border: 1px solid #dce3df;
-    border-radius: 9px;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
     font-size: 15px;
-    background: #fff;
-    color: #263d35;
+    background: white;
+    color: #172554;
     box-sizing: border-box;
     font-family: inherit;
+}
+
+.myreports-edit input:focus,
+.myreports-edit textarea:focus,
+.myreports-edit select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
 .myreports-edit textarea {
@@ -313,14 +402,14 @@
     width: 100%;
     max-height: 160px;
     object-fit: cover;
-    border-radius: 9px;
+    border-radius: 10px;
 }
 
 .myreports-edit .myreports-actions {
     margin-top: 12px;
 }
 
-/* ---------- Mobile ---------- */
+/* Mobile */
 
 @media (max-width: 768px) {
     .myreports-stats {

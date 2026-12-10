@@ -7,12 +7,12 @@ const API_URL =
 function SubmitClaim() {
     const [itemReport, setItemReport] = useState("");
     const [proofDescription, setProofDescription] = useState("");
+    const [proofImage, setProofImage] = useState(null);
     const [claims, setClaims] = useState([]);
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
 
     const getHeaders = () => ({
-        "Content-Type": "application/json",
         Authorization: `Bearer ${localStorage.getItem("token") || ""}`
     });
 
@@ -22,25 +22,32 @@ function SubmitClaim() {
         setMessage("");
 
         try {
+            const formData = new FormData();
+            formData.append("itemReport", itemReport.trim());
+            formData.append("proofDescription", proofDescription.trim());
+
+            if (proofImage) {
+                formData.append("proofImage", proofImage);
+            }
+
             const response = await fetch(`${API_URL}/api/claims`, {
                 method: "POST",
                 headers: getHeaders(),
-                body: JSON.stringify({
-                    itemReport: itemReport.trim(),
-                    proofDescription: proofDescription.trim()
-                })
+                body: formData
             });
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message);
+                throw new Error(data.message || "Failed to submit claim.");
             }
 
             setMessage("Claim submitted successfully!");
             setClaims(previous => [data, ...previous]);
             setItemReport("");
             setProofDescription("");
+            setProofImage(null);
+            e.target.reset();
         } catch (err) {
             setError(err.message);
         }
@@ -90,6 +97,17 @@ function SubmitClaim() {
                     required
                 />
 
+                <label>Upload Proof Photo (optional)</label>
+                <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={e => setProofImage(e.target.files[0] || null)}
+                />
+
+                {proofImage && (
+                    <p>Selected photo: {proofImage.name}</p>
+                )}
+
                 <button type="submit">Submit Claim</button>
             </form>
 
@@ -108,6 +126,22 @@ function SubmitClaim() {
                 <article className="claim-card" key={claim._id}>
                     <p>Item: {claim.itemReport}</p>
                     <p>Proof: {claim.proofDescription}</p>
+
+                    {claim.proofImage && (
+                        <div>
+                            <p>Uploaded Proof Photo:</p>
+                            <img
+                                src={claim.proofImage}
+                                alt="Ownership proof"
+                                style={{
+                                    maxWidth: "250px",
+                                    maxHeight: "250px",
+                                    objectFit: "contain",
+                                    borderRadius: "10px"
+                                }}
+                            />
+                        </div>
+                    )}
 
                     <p className={`claim-status ${claim.status}`}>
                         Status: {claim.status}

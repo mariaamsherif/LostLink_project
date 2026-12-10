@@ -13,7 +13,6 @@ const CATEGORIES = [
     "Other"
 ];
 
-// Turn a date from MongoDB into "YYYY-MM-DD" for <input type="date">
 const toInputDate = (date) => new Date(date).toISOString().split("T")[0];
 
 function MyReports({ onBack }) {
@@ -24,7 +23,7 @@ function MyReports({ onBack }) {
     const [error, setError] = useState(
         token ? "" : "Please log in to see your reports."
     );
-    const [notice, setNotice] = useState(null); // { type: "success" | "error", text }
+    const [notice, setNotice] = useState(null);
 
     // Search, filters and sorting
     const [search, setSearch] = useState("");
@@ -38,13 +37,12 @@ function MyReports({ onBack }) {
     const [saving, setSaving] = useState(false);
     const [deletingId, setDeletingId] = useState(null);
 
-    // Show a notification for a few seconds
     const showNotice = (type, text) => {
         setNotice({ type, text });
         setTimeout(() => setNotice(null), 4000);
     };
 
-    // GET /api/items/mine - load the user's reports when the page opens
+    // Load the user's reports
     useEffect(() => {
         if (!token) return;
 
@@ -72,8 +70,7 @@ function MyReports({ onBack }) {
         fetchReports();
     }, [token]);
 
-    // ---------- Edit ----------
-
+    // Edit
     const startEdit = (report) => {
         setEditingId(report._id);
         setEditForm({
@@ -117,7 +114,7 @@ function MyReports({ onBack }) {
         reader.readAsDataURL(file);
     };
 
-    // PUT /api/items/:id
+    // Save edited report
     const saveEdit = async (e) => {
         e.preventDefault();
 
@@ -139,13 +136,15 @@ function MyReports({ onBack }) {
                 throw new Error(data.message || "Failed to update report.");
             }
 
-            // Replace the old report with the updated one from the server
             setReports(prev =>
                 prev.map(r => (r._id === editingId ? data.report : r))
             );
 
             cancelEdit();
-            showNotice("success", "Report updated successfully. Potential matches were recalculated.");
+            showNotice(
+                "success",
+                "Report updated successfully. Potential matches were recalculated."
+            );
 
         } catch (err) {
             showNotice("error", err.message);
@@ -154,13 +153,12 @@ function MyReports({ onBack }) {
         }
     };
 
-    // ---------- Delete ----------
-
-    // DELETE /api/items/:id
+    // Delete
     const deleteReport = async (report) => {
         const confirmed = window.confirm(
             `Delete "${report.title}"? This cannot be undone.`
         );
+
         if (!confirmed) return;
 
         try {
@@ -177,7 +175,6 @@ function MyReports({ onBack }) {
                 throw new Error(data.message || "Failed to delete report.");
             }
 
-            // Remove it from the page right away
             setReports(prev => prev.filter(r => r._id !== report._id));
             showNotice("success", "Report deleted successfully.");
 
@@ -188,8 +185,7 @@ function MyReports({ onBack }) {
         }
     };
 
-    // ---------- Counts, search, filters, sorting ----------
-
+    // Counts, search, filters and sorting
     const lostCount = reports.filter(r => r.reportType === "lost").length;
     const foundCount = reports.filter(r => r.reportType === "found").length;
     const activeCount = reports.filter(r => r.status === "active").length;
@@ -204,8 +200,7 @@ function MyReports({ onBack }) {
             return sortOrder === "newest" ? -diff : diff;
         });
 
-    // ---------- Page ----------
-
+    // Loading screen
     if (loading) {
         return (
             <div className="myreports-page">
@@ -227,8 +222,14 @@ function MyReports({ onBack }) {
 
             <div className="myreports-container">
                 <div className="myreports-header">
-                    <h1>My Reports</h1>
-                    <p>View, edit and delete the items you have reported.</p>
+                    <span className="myreports-eyebrow">
+                        YOUR LOSTLINK DASHBOARD
+                    </span>
+                    <h1>Your Lost & Found Hub</h1>
+                    <p>
+                        Keep track of your reports, manage their progress,
+                        and stay updated on your lost and found items.
+                    </p>
                 </div>
 
                 {notice && (
@@ -243,21 +244,25 @@ function MyReports({ onBack }) {
                     <>
                         <div className="myreports-stats">
                             <div className="myreports-stat">
-                                <span>Total</span>
+                                <span>Total Reports</span>
                                 <strong>{reports.length}</strong>
                             </div>
+
                             <div className="myreports-stat">
-                                <span>Lost</span>
+                                <span>Lost Items</span>
                                 <strong>{lostCount}</strong>
                             </div>
+
                             <div className="myreports-stat">
-                                <span>Found</span>
+                                <span>Found Items</span>
                                 <strong>{foundCount}</strong>
                             </div>
+
                             <div className="myreports-stat">
                                 <span>Active</span>
                                 <strong>{activeCount}</strong>
                             </div>
+
                             <div className="myreports-stat">
                                 <span>Resolved</span>
                                 <strong>{resolvedCount}</strong>
@@ -267,7 +272,7 @@ function MyReports({ onBack }) {
                         <div className="myreports-toolbar">
                             <input
                                 type="search"
-                                placeholder="Search by item name..."
+                                placeholder="Search your reports..."
                                 value={search}
                                 onChange={e => setSearch(e.target.value)}
                                 aria-label="Search by item name"
@@ -278,9 +283,9 @@ function MyReports({ onBack }) {
                                 onChange={e => setTypeFilter(e.target.value)}
                                 aria-label="Filter by report type"
                             >
-                                <option value="all">Lost & Found</option>
-                                <option value="lost">Lost only</option>
-                                <option value="found">Found only</option>
+                                <option value="all">All Reports</option>
+                                <option value="lost">Lost Items</option>
+                                <option value="found">Found Items</option>
                             </select>
 
                             <select
@@ -288,7 +293,7 @@ function MyReports({ onBack }) {
                                 onChange={e => setStatusFilter(e.target.value)}
                                 aria-label="Filter by status"
                             >
-                                <option value="all">All statuses</option>
+                                <option value="all">All Statuses</option>
                                 <option value="active">Active</option>
                                 <option value="resolved">Resolved</option>
                             </select>
@@ -298,28 +303,45 @@ function MyReports({ onBack }) {
                                 onChange={e => setSortOrder(e.target.value)}
                                 aria-label="Sort reports"
                             >
-                                <option value="newest">Newest first</option>
-                                <option value="oldest">Oldest first</option>
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
                             </select>
                         </div>
 
                         {reports.length === 0 ? (
                             <div className="myreports-empty">
-                                <div className="myreports-empty-icon">📭</div>
-                                <h3>You have no reports yet</h3>
-                                <p>Reports you submit for lost or found items will appear here.</p>
+                                <div className="myreports-empty-icon">📦</div>
+                                <h3>Your journey starts here!</h3>
+                                <p>
+                                    You haven't submitted any reports yet.
+                                    Once you report a lost or found item,
+                                    you'll be able to manage it here.
+                                </p>
                             </div>
                         ) : visibleReports.length === 0 ? (
                             <div className="myreports-empty">
-                                <h3>No reports match your search</h3>
-                                <p>Try a different name or filter.</p>
+                                <div className="myreports-empty-icon">🔎</div>
+                                <h3>No matching reports found</h3>
+                                <p>
+                                    Try changing your search or filters
+                                    to find what you're looking for.
+                                </p>
                             </div>
                         ) : (
                             <div className="myreports-list">
                                 {visibleReports.map(report => (
-                                    <article className="myreports-card" key={report._id}>
+                                    <article
+                                        className="myreports-card"
+                                        key={report._id}
+                                    >
                                         {editingId === report._id ? (
-                                            <form className="myreports-edit" onSubmit={saveEdit}>
+                                            <form
+                                                className="myreports-edit"
+                                                onSubmit={saveEdit}
+                                            >
+                                                <h3>Edit Your Report</h3>
+                                                <p>Update the information below.</p>
+
                                                 <label>Item Name</label>
                                                 <input
                                                     name="title"
@@ -344,14 +366,16 @@ function MyReports({ onBack }) {
                                                     onChange={handleEditChange}
                                                     required
                                                 >
-                                                    {/* keep an old category that is not in the list */}
                                                     {!CATEGORIES.includes(editForm.category) && (
                                                         <option value={editForm.category}>
                                                             {editForm.category}
                                                         </option>
                                                     )}
+
                                                     {CATEGORIES.map(c => (
-                                                        <option key={c} value={c}>{c}</option>
+                                                        <option key={c} value={c}>
+                                                            {c}
+                                                        </option>
                                                     ))}
                                                 </select>
 
@@ -384,6 +408,7 @@ function MyReports({ onBack }) {
                                                 </select>
 
                                                 <label>Photo</label>
+
                                                 {editForm.photo && (
                                                     <img
                                                         src={editForm.photo}
@@ -391,6 +416,7 @@ function MyReports({ onBack }) {
                                                         className="myreports-preview"
                                                     />
                                                 )}
+
                                                 <input
                                                     type="file"
                                                     accept="image/*"
@@ -405,6 +431,7 @@ function MyReports({ onBack }) {
                                                     >
                                                         {saving ? "Saving..." : "Save Changes"}
                                                     </button>
+
                                                     <button
                                                         type="button"
                                                         className="myreports-cancel"
@@ -425,7 +452,7 @@ function MyReports({ onBack }) {
                                                     />
                                                 ) : (
                                                     <div className="myreports-photo placeholder">
-                                                        No photo
+                                                        No photo available
                                                     </div>
                                                 )}
 
@@ -434,6 +461,7 @@ function MyReports({ onBack }) {
                                                         <span className={`myreports-tag ${report.reportType}`}>
                                                             {report.reportType}
                                                         </span>
+
                                                         <span className={`myreports-tag ${report.status}`}>
                                                             {report.status}
                                                         </span>
@@ -454,14 +482,17 @@ function MyReports({ onBack }) {
                                                             onClick={() => startEdit(report)}
                                                             disabled={editingId !== null}
                                                         >
-                                                            Edit
+                                                            ✏️ Edit Details
                                                         </button>
+
                                                         <button
                                                             className="myreports-delete-btn"
                                                             onClick={() => deleteReport(report)}
                                                             disabled={deletingId === report._id}
                                                         >
-                                                            {deletingId === report._id ? "Deleting..." : "Delete"}
+                                                            {deletingId === report._id
+                                                                ? "Deleting..."
+                                                                : "Delete Report"}
                                                         </button>
                                                     </div>
                                                 </div>

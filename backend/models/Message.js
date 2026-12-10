@@ -15,7 +15,11 @@ const messageSchema = new mongoose.Schema({
     match: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Match",
-        required: true
+        default: null
+    },
+    conversationKey: {
+        type: String,
+        default: null
     },
     content: {
         type: String,

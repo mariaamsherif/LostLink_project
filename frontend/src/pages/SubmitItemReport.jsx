@@ -99,18 +99,27 @@ function SubmitItemReport({ onBack }) {
             </button>
 
             <div className="report-card">
-                <h1>Submit an Item Report</h1>
-                <p>Help reunite lost belongings with their owners.</p>
+                <div className="report-heading">
+                    <span className="report-eyebrow">LOSTLINK COMMUNITY</span>
+                    <h1>Lost Something? Let's Find It.</h1>
+                    <p>
+                        Every detail matters. Share your report and let the
+                        LostLink community help reunite you with your belongings.
+                    </p>
+                </div>
 
                 <form onSubmit={handleSubmit}>
-                    <label>Report Type</label>
+                    <label>What happened?</label>
+
                     <div className="report-types">
                         <button
                             type="button"
                             className={form.reportType === "lost" ? "selected" : ""}
                             onClick={() => setForm({ ...form, reportType: "lost" })}
                         >
-                            Lost Item
+                            <span className="report-type-icon">🔍</span>
+                            <span>I Lost Something</span>
+                            <small>I'm looking for an item</small>
                         </button>
 
                         <button
@@ -118,8 +127,15 @@ function SubmitItemReport({ onBack }) {
                             className={form.reportType === "found" ? "selected" : ""}
                             onClick={() => setForm({ ...form, reportType: "found" })}
                         >
-                            Found Item
+                            <span className="report-type-icon">🤝</span>
+                            <span>I Found Something</span>
+                            <small>I want to help its owner</small>
                         </button>
+                    </div>
+
+                    <div className="report-section-title">
+                        <h3>Item Information</h3>
+                        <p>Tell us a little about the item.</p>
                     </div>
 
                     <label>Item Name</label>
@@ -136,7 +152,7 @@ function SubmitItemReport({ onBack }) {
                         name="description"
                         value={form.description}
                         onChange={handleChange}
-                        placeholder="Describe the item..."
+                        placeholder="Describe the item, including its color, brand, or any identifying details..."
                         required
                     />
 
@@ -156,6 +172,11 @@ function SubmitItemReport({ onBack }) {
                         <option value="Other">Other</option>
                     </select>
 
+                    <div className="report-section-title">
+                        <h3>Where and When?</h3>
+                        <p>Help narrow down where the item was lost or found.</p>
+                    </div>
+
                     <label>Location</label>
                     <input
                         name="location"
@@ -174,6 +195,11 @@ function SubmitItemReport({ onBack }) {
                         max={new Date().toISOString().split("T")[0]}
                         required
                     />
+
+                    <div className="report-section-title">
+                        <h3>Add a Photo</h3>
+                        <p>A photo can make it easier to identify the item.</p>
+                    </div>
 
                     <label>Upload Item Photo (Optional)</label>
                     <input
@@ -197,8 +223,12 @@ function SubmitItemReport({ onBack }) {
                         className="report-submit"
                         disabled={loading}
                     >
-                        {loading ? "Submitting..." : "Submit Report"}
+                        {loading ? "Submitting..." : "Publish My Report →"}
                     </button>
+
+                    <p className="report-footer-note">
+                        Together, we can help lost belongings find their way home.
+                    </p>
                 </form>
             </div>
         </div>
